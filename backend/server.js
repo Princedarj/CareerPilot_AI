@@ -84,14 +84,14 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/ai", aiRoutes);
 
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`CareerPilot AI Backend running on port ${PORT}`);
+});
+
 connectDB()
   .then(() => {
     console.log("MongoDB connected successfully");
-    app.listen(PORT, () => {
-      console.log(`CareerPilot AI Backend running on http://localhost:${PORT}`);
-    });
   })
   .catch((error) => {
     console.error("MongoDB connection failed:", error.message);
-    process.exit(1);
   });
