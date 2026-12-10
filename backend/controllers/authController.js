@@ -2,6 +2,10 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const {
+  isEmailConfigured,
+  sendPasswordResetEmail,
+} = require("../services/emailService");
 
 function serializeUser(user) {
   return {
@@ -217,10 +221,18 @@ const forgotPassword = async (req, res) => {
       return res.status(400).json({ message: "Email address is required." });
     }
 
+    const emailConfigured = isEmailConfigured();
+    if (!emailConfigured && process.env.NODE_ENV === "production") {
+      return res.status(503).json({
+        message:
+          "Email delivery is not configured on the server yet. Please configure BREVO_API_KEY, RESEND_API_KEY, or SMTP credentials.",
+      });
+    }
+
     const user = await User.findOne({ email: email.trim().toLowerCase() });
     if (!user) {
       return res.status(200).json({
-        message: "If an account exists for this email, a reset code has been generated.",
+        message: "If an account exists for this email, a 6-character reset code has been sent.",
       });
     }
 
@@ -231,15 +243,28 @@ const forgotPassword = async (req, res) => {
     user.resetPasswordExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
     await user.save();
 
-    const response = {
-      message: "Reset code generated (valid for 15 minutes).",
-    };
-
-    if (process.env.NODE_ENV !== "production") {
-      response.devResetCode = rawToken;
+    if (emailConfigured) {
+      try {
+        await sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          code: rawToken,
+        });
+        return res.status(200).json({
+          message: "Password reset code sent to your email. Please check your inbox and spam folder.",
+        });
+      } catch (mailError) {
+        console.error("Password reset email error:", mailError.message);
+        return res.status(502).json({
+          message: "Failed to send reset email. Please verify your email server credentials or try again later.",
+        });
+      }
     }
 
-    return res.status(200).json(response);
+    return res.status(200).json({
+      message: "Reset code generated (valid for 15 minutes).",
+      devResetCode: rawToken,
+    });
   } catch (error) {
     console.error("Forgot password error:", error);
     return res.status(500).json({ message: "Failed to process password reset request." });

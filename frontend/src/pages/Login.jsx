@@ -466,13 +466,17 @@ function Login({ userOnly = false }) {
           </DialogContent>
           <DialogActions sx={{ px: 3, py: 2 }}>
             <Button onClick={() => setResetOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={resetLoading}>
-              {resetLoading
-                ? "Processing..."
-                : resetStep === 1
-                ? "Generate Reset Code"
-                : "Reset Password"}
-            </Button>
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={resetLoading}
+              >
+                {resetLoading
+                  ? "Sending..."
+                  : resetStep === 1
+                  ? "Send Reset Code"
+                  : "Reset Password"}
+              </Button>
           </DialogActions>
         </Box>
       </Dialog>
