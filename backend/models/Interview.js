@@ -52,6 +52,14 @@ const interviewSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    confirmationSent: {
+      type: Boolean,
+      default: false,
+    },
+    reminderSent: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

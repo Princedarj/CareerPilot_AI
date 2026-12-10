@@ -26,6 +26,7 @@ import {
   DeleteOutlineRounded,
   EditOutlined,
   LocationOnOutlined,
+  NotificationsActiveOutlined,
   OpenInNewRounded,
   PhoneInTalkOutlined,
   VideocamOutlined,
@@ -57,6 +58,9 @@ function Interviews() {
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
+  const [notifPerm, setNotifPerm] = useState(() =>
+    typeof Notification !== "undefined" ? Notification.permission : "unsupported"
+  );
 
   const [formData, setFormData] = useState({
     company: location.state?.company || "",
@@ -152,7 +156,10 @@ function Interviews() {
             (a, b) => new Date(a.interviewDate) - new Date(b.interviewDate)
           )
         );
-        setFeedback({ type: "success", message: "Interview scheduled!" });
+        setFeedback({
+          type: "success",
+          message: res.data?.message || "Interview scheduled!",
+        });
       }
       setModalOpen(false);
     } catch (err) {
@@ -175,6 +182,17 @@ function Interviews() {
     }
   };
 
+  const handleEnableBrowserAlerts = async () => {
+    if (typeof Notification === "undefined") return;
+    const perm = await Notification.requestPermission();
+    setNotifPerm(perm);
+    if (perm === "granted") {
+      new Notification("CareerPilot AI Alerts Enabled", {
+        body: "You'll receive browser reminders when interviews are coming up soon.",
+      });
+    }
+  };
+
   return (
     <Box>
       <Stack
@@ -189,13 +207,32 @@ function Interviews() {
             Interview Hub
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Manage upcoming rounds, meeting links, and technical prep notes.
+            Manage upcoming rounds, email calendar invites, and technical prep notes.
           </Typography>
         </Box>
 
-        <Button variant="contained" startIcon={<AddRounded />} onClick={openCreate}>
-          Schedule Interview
-        </Button>
+        <Stack direction="row" spacing={1.2} alignItems="center">
+          {notifPerm === "default" && (
+            <Button
+              variant="outlined"
+              startIcon={<NotificationsActiveOutlined />}
+              onClick={handleEnableBrowserAlerts}
+            >
+              Enable Alerts
+            </Button>
+          )}
+          {notifPerm === "granted" && (
+            <Chip
+              icon={<NotificationsActiveOutlined sx={{ fontSize: 16 }} />}
+              label="Browser Alerts On"
+              color="success"
+              variant="outlined"
+            />
+          )}
+          <Button variant="contained" startIcon={<AddRounded />} onClick={openCreate}>
+            Schedule Interview
+          </Button>
+        </Stack>
       </Stack>
 
       {feedback.message && (

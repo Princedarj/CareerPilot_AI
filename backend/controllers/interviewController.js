@@ -1,5 +1,13 @@
 const mongoose = require("mongoose");
 const Interview = require("../models/Interview");
+const User = require("../models/User");
+const {
+  isEmailConfigured,
+  sendInterviewConfirmationEmail,
+} = require("../services/emailService");
+const {
+  dispatchDueInterviewReminders,
+} = require("../services/reminderScheduler");
 
 exports.getInterviews = async (req, res) => {
   try {
@@ -18,6 +26,9 @@ exports.getInterviews = async (req, res) => {
 
 exports.getInterviewReminders = async (req, res) => {
   try {
+    // Opportunistically dispatch any 24h reminders due while the server is active
+    dispatchDueInterviewReminders().catch(() => {});
+
     const now = new Date();
     const horizon = new Date(now.getTime() + 48 * 60 * 60 * 1000);
 
@@ -43,6 +54,19 @@ exports.getInterviewReminders = async (req, res) => {
     return res.status(500).json({
       message: "Failed to load interview reminders.",
     });
+  }
+};
+
+exports.triggerReminderDispatch = async (req, res) => {
+  try {
+    const result = await dispatchDueInterviewReminders();
+    return res.status(200).json({
+      message: "Reminder check completed.",
+      ...result,
+    });
+  } catch (error) {
+    console.error("Dispatch reminders error:", error.message);
+    return res.status(500).json({ message: "Failed to dispatch reminders." });
   }
 };
 
@@ -86,8 +110,30 @@ exports.createInterview = async (req, res) => {
       notes: notes?.trim() || "",
     });
 
+    let emailNotificationSent = false;
+    if (interview.status === "Scheduled" && isEmailConfigured()) {
+      try {
+        const user = await User.findById(req.user.id).select("name email").lean();
+        if (user?.email) {
+          await sendInterviewConfirmationEmail({
+            to: user.email,
+            name: user.name,
+            interview,
+          });
+          interview.confirmationSent = true;
+          await interview.save();
+          emailNotificationSent = true;
+        }
+      } catch (mailErr) {
+        console.warn("Interview confirmation email warning:", mailErr.message);
+      }
+    }
+
     return res.status(201).json({
-      message: "Interview scheduled successfully.",
+      message: emailNotificationSent
+        ? "Interview scheduled & calendar invite sent to your email."
+        : "Interview scheduled successfully.",
+      emailNotificationSent,
       interview,
     });
   } catch (error) {
@@ -150,6 +196,7 @@ exports.updateInterview = async (req, res) => {
         });
       }
       updates.interviewDate = parsedDate;
+      updates.reminderSent = false;
     }
 
     const interview = await Interview.findOneAndUpdate(

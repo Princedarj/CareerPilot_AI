@@ -7,6 +7,7 @@ const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const connectDB = require("./config/db");
+const { startReminderScheduler } = require("./services/reminderScheduler");
 const authRoutes = require("./routes/authRoutes");
 const resumeRoutes = require("./routes/resumeRoutes");
 const jobRoutes = require("./routes/jobRoutes");
@@ -91,6 +92,7 @@ app.listen(PORT, "0.0.0.0", () => {
 connectDB()
   .then(() => {
     console.log("MongoDB connected successfully");
+    startReminderScheduler();
   })
   .catch((error) => {
     console.error("MongoDB connection failed:", error.message);

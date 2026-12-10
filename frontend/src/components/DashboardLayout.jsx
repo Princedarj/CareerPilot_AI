@@ -5,6 +5,7 @@ import {
   Badge,
   Box,
   Button,
+  Chip,
   Divider,
   Drawer,
   IconButton,
@@ -86,8 +87,27 @@ function DashboardLayout() {
         }
 
         if (remRes.status === "fulfilled") {
-          setUpcomingInterviews(remRes.value.data?.upcoming || []);
+          const nextUpcoming = remRes.value.data?.upcoming || [];
+          const dueSoonList = remRes.value.data?.dueSoon || [];
+          setUpcomingInterviews(nextUpcoming);
           setDueSoonCount(remRes.value.data?.dueSoonCount || 0);
+
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            const twoHoursMs = 2 * 60 * 60 * 1000;
+            const nowMs = Date.now();
+            for (const iv of dueSoonList) {
+              const diff = new Date(iv.interviewDate).getTime() - nowMs;
+              const key = `cp_notified_${iv._id}`;
+              if (diff >= 0 && diff <= twoHoursMs && !sessionStorage.getItem(key)) {
+                sessionStorage.setItem(key, "1");
+                new Notification(`Upcoming Interview: ${iv.company}`, {
+                  body: `${iv.jobTitle} (${iv.interviewType}) at ${new Date(
+                    iv.interviewDate
+                  ).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+                });
+              }
+            }
+          }
         }
       } catch {
         // Non-blocking background sync
@@ -487,9 +507,14 @@ function DashboardLayout() {
                     "&:hover": { borderColor: "primary.main" },
                   }}
                 >
-                  <Typography variant="subtitle2" fontWeight={700}>
-                    {item.company} — {item.jobTitle}
-                  </Typography>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center">
+                    <Typography variant="subtitle2" fontWeight={700}>
+                      {item.company} — {item.jobTitle}
+                    </Typography>
+                    {new Date(item.interviewDate) - new Date() <= 48 * 60 * 60 * 1000 && (
+                      <Chip label="Due Soon" size="small" color="warning" sx={{ height: 20, fontSize: "0.68rem" }} />
+                    )}
+                  </Stack>
                   <Typography variant="caption" color="text.secondary">
                     {new Date(item.interviewDate).toLocaleString()} · {item.interviewType}
                   </Typography>
