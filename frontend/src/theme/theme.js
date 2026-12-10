@@ -84,6 +84,8 @@ export function buildAppTheme(mode = "light") {
           root: {
             borderRadius: 10,
             padding: "9px 18px",
+            whiteSpace: "nowrap",
+            flexShrink: 0,
             transition: "all 0.18s ease",
           },
           containedPrimary: {

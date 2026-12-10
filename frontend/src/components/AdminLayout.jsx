@@ -229,11 +229,18 @@ function AdminLayout() {
             </Box>
           </Stack>
 
-          <Stack direction="row" spacing={1.2} alignItems="center">
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
             <Tooltip title={mode === "dark" ? "Light mode" : "Dark mode"}>
               <IconButton
                 onClick={toggleMode}
-                sx={{ border: 1, borderColor: "divider", borderRadius: 2.5 }}
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: "10px",
+                }}
               >
                 {mode === "dark" ? (
                   <LightModeOutlined fontSize="small" />
@@ -252,7 +259,7 @@ function AdminLayout() {
               label={adminUser?.email || "Admin"}
               variant="outlined"
             />
-          </Stack>
+          </Box>
         </Box>
 
         <Box

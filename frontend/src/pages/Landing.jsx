@@ -126,18 +126,23 @@ function Landing() {
         }}
       >
         <Container maxWidth="lg">
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ height: 72 }}
+          <Box
+            sx={{
+              height: 72,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 2,
+            }}
           >
             <BrandLogo size={36} onClick={() => navigate("/")} />
 
-            <Stack
-              direction="row"
-              spacing={3}
-              sx={{ display: { xs: "none", md: "flex" } }}
+            <Box
+              sx={{
+                display: { xs: "none", md: "flex" },
+                alignItems: "center",
+                gap: 2.5,
+              }}
             >
               <Button color="inherit" href="#features">
                 Features
@@ -148,16 +153,25 @@ function Landing() {
               <Button color="inherit" onClick={() => navigate("/login")}>
                 Admin Console
               </Button>
-            </Stack>
+            </Box>
 
-            <Stack direction="row" spacing={1.2} alignItems="center">
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.2,
+              }}
+            >
               <IconButton
                 onClick={toggleMode}
                 aria-label="Toggle theme"
                 sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
                   border: 1,
                   borderColor: "divider",
-                  borderRadius: 2.5,
+                  borderRadius: "10px",
                 }}
               >
                 {mode === "dark" ? (
@@ -202,8 +216,8 @@ function Landing() {
                   </Button>
                 </>
               )}
-            </Stack>
-          </Stack>
+            </Box>
+          </Box>
         </Container>
       </Box>
 
@@ -306,22 +320,28 @@ function Landing() {
               }}
             >
               {/* Mock Window Header */}
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                sx={{ pb: 2, mb: 2.5, borderBottom: 1, borderColor: "divider" }}
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 1.5,
+                  pb: 2,
+                  mb: 2.5,
+                  borderBottom: 1,
+                  borderColor: "divider",
+                }}
               >
-                <Stack direction="row" spacing={0.8}>
+                <Box sx={{ display: "flex", gap: 0.8, flexShrink: 0 }}>
                   <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: "#EF4444" }} />
                   <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: "#F59E0B" }} />
                   <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: "#10B981" }} />
-                </Stack>
-                <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                </Box>
+                <Typography variant="caption" color="text.secondary" fontWeight={600} noWrap>
                   workspace.careerpilot.ai
                 </Typography>
                 <Chip label="Live Sync" size="small" color="success" variant="outlined" />
-              </Stack>
+              </Box>
 
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 5 }}>

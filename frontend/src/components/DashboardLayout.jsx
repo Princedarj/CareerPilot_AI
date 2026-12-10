@@ -382,7 +382,7 @@ function DashboardLayout() {
             </Box>
           </Stack>
 
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Button
               variant="contained"
               size="small"
@@ -396,7 +396,14 @@ function DashboardLayout() {
             <Tooltip title="Upcoming Interviews & 48h Reminders">
               <IconButton
                 onClick={(e) => setNotifAnchor(e.currentTarget)}
-                sx={{ border: 1, borderColor: "divider", borderRadius: 2.5 }}
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: "10px",
+                }}
               >
                 <Badge
                   badgeContent={dueSoonCount > 0 ? dueSoonCount : upcomingInterviews.length}
@@ -410,7 +417,14 @@ function DashboardLayout() {
             <Tooltip title={mode === "dark" ? "Light mode" : "Dark mode"}>
               <IconButton
                 onClick={toggleMode}
-                sx={{ border: 1, borderColor: "divider", borderRadius: 2.5 }}
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: "10px",
+                }}
               >
                 {mode === "dark" ? (
                   <LightModeOutlined fontSize="small" />
@@ -433,7 +447,7 @@ function DashboardLayout() {
                 {(user?.name || "U").charAt(0).toUpperCase()}
               </Avatar>
             </IconButton>
-          </Stack>
+          </Box>
         </Box>
 
         {/* Notifications Popover */}
